@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T05 두 AI 인수인계 비교 보고서 · 짤·카드 스튜디오 정렬 기능</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#24221d;--dim:#6b665c;--line:#e2ddd2;--ok:#1f7a4d;--warn:#a5521f;--accent:#b65f35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.sub{color:var(--dim);margin:0 0 24px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{background:#faf8f3;font-weight:700}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pass{color:var(--ok);font-weight:700}.verdict{display:inline-block;padding:4px 12px;border-radius:999px;background:#e5f3ea;color:var(--ok);font-weight:700}
+code,pre{font-family:Consolas,"D2Coding",monospace;font-size:13px}pre{white-space:pre-wrap;background:#faf8f3;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0;max-height:520px;overflow:auto}
+.note{color:var(--dim);font-size:13px}ol.flow{padding-left:20px;margin:0}ol.flow li{margin:4px 0}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 14px}.kv b{color:var(--dim);font-weight:600}
+a{color:var(--accent)}
+</style></head>
+<body><main>
+<h1>T05 두 AI 인수인계·작업 재개 비교 보고서</h1>
+<p class="sub">과제 3 결과물 <a href="https://sea9612.github.io/jjal-card-studio/">짤·카드 스튜디오</a>에 <b>선택 요소 캔버스 정렬</b>(왼쪽·가로 가운데·오른쪽·위·세로 가운데·아래)을 두 AI가 차례로 이어받아 완성한 기록입니다. 대화 전문은 싣지 않고 고정 검사, 집계 결과, 인수인계 문서, 본인 판단만 남깁니다.</p>
+
+<section id="verdict">
+<h2>결과 요약</h2>
+<p><span class="verdict" data-t05-verdict="pass">통과 · 고정 검사 10/10 (A 종료 시점, B 종료 시점 모두)</span></p>
+<p>모델 X가 정렬 계산 함수를 만들고 인수인계 문서를 남긴 뒤 중단했고, 모델 Y가 <b>저장소와 인수인계 문서만</b> 받아 편집 패널 정렬 버튼 6개를 연결해 기능을 완성했습니다. 인수인계 누락은 <b>없음</b>입니다.</p>
+</section>
+
+<section id="fixed">
+<h2>1. 작업 전에 고정한 조건</h2>
+<div class="kv">
+<b>개선 기능</b><span>선택 요소 캔버스 정렬 6방향 (기울인 요소는 화면에 보이는 영역 기준)</span>
+<b>공통 시간 상한</b><span><b>60분</b> (두 AI 동일)</span>
+<b>공통 요청 상한</b><span><b>8회</b> (두 AI 동일)</span>
+<b>시작 시점 소스</b><span><a href="https://github.com/SeA9612/jjal-card-studio/commit/adedb1e7dd6475a7cef654bcaf182b75fc8b049a"><code>adedb1e</code></a> (검사·계획 고정 commit, 작업 시작 전)</span>
+<b>검사 파일</b><span><code>tests/t05-align.test.js</code> · 실행 <code>node --test tests/t05-align.test.js</code></span>
+</div>
+<h3>두 AI에 똑같이 준 최초 요청</h3>
+<pre>짤·카드 스튜디오에 선택 요소 캔버스 정렬 기능(좌·가로중앙·우·상·세로중앙·하)을 추가하라. elements.js에 alignElement(element, mode, { ratio, measure })를 export하고(mode: left, hcenter, right, top, vmiddle, bottom), 편집 패널에 정렬 버튼 6개를 연결하라. 기울어진 요소는 화면에 보이는 영역 기준으로 맞춰야 한다. docs/T05-plan.md와 tests/t05-align.test.js의 10개 검사는 수정 금지이며 모두 통과시켜라. 기존 테스트도 깨지면 안 된다.</pre>
+<h3>고정 검사 10개 (ID · 입력값 · 기대값)</h3>
+<table><thead><tr><th>ID</th><th>확인하는 위험</th><th>입력값</th><th>관찰 가능한 기대값</th></tr></thead><tbody>
+<tr><td><code>T05-K01</code></td><td>기울인 요소는 상자와 보이는 영역이 다름</td><td>45° 정사각형 → 4방향 정렬</td><td>기울어진 모서리 끝이 카드 끝에 닿고 잘리는 곳 없음</td></tr>
+<tr><td><code>T05-K02</code></td><td>9:16 카드는 가로세로 픽셀이 다름</td><td>30° 직사각형, 9:16 → 4방향·가운데</td><td>보이는 영역이 정확히 끝/중앙에 닿음</td></tr>
+<tr><td><code>T05-K03</code></td><td>정렬 결과가 저장 규칙에 걸려 복원 불가가 될 수 있음</td><td>90° 긴 막대 → 왼쪽 정렬</td><td>잘리지 않고, 저장 검증·JSON 백업/복원 통과</td></tr>
+<tr><td><code>T05-K04</code></td><td>문구 높이는 줄바꿈으로 달라짐</td><td>긴 문구(높이 자동) → 아래 정렬</td><td>실제 글자 영역이 아래 끝에 닿고 글자 크기 유지, 넘치지 않음</td></tr>
+<tr><td><code>T05-K05</code></td><td>이동하면 수동 높이가 자동으로 바뀌는 기존 동작</td><td>높이 직접 지정한 문구 → 6방향</td><td>수동 높이·글자 크기·기준 폭 그대로</td></tr>
+<tr><td><code>T05-K06</code></td><td>반복 누르면 위치가 틀어질 수 있음</td><td>30° 요소 왼쪽→오른쪽→왼쪽, 같은 정렬 두 번</td><td>결과 동일, 어긋남 없음</td></tr>
+<tr><td><code>T05-K07</code></td><td>이미지는 비율 잠금과 데이터 보존 필요</td><td>비율 잠금 3:1 이미지 25°, 4:5 → 아래 정렬</td><td>크기·잠금·이미지 데이터 그대로, 아래 끝만 닿음</td></tr>
+<tr><td><code>T05-K08</code></td><td>원본 변경 시 되돌리기 깨짐, 잘못된 모드</td><td>정렬 / "diagonal"·빈 값</td><td>원본 불변, 속성 유지, 잘못된 모드는 오류로 거절</td></tr>
+<tr><td><code>T05-K09</code></td><td>안쪽으로 보정하다 반대 축이 움직일 수 있음</td><td>60° 요소 9:16 → 가로/세로 정렬</td><td>가로 정렬은 세로 위치, 세로 정렬은 가로 위치 불변</td></tr>
+<tr><td><code>T05-K10</code></td><td>카드보다 크면 맞출 수 없음</td><td>카드 꽉 채운 45° 정사각형, 0° 배경</td><td>오류·NaN 없음, 저장 검증 통과, 0° 배경은 안 움직임</td></tr>
+</tbody></table>
+</section>
+
+<section id="compare">
+<h2>2. 블라인드 비교표</h2>
+<p class="note">판정 구간에서는 서비스·모델 이름을 가리고 모델 X(먼저 작업), 모델 Y(이어받아 작업)로만 적습니다. 두 AI는 서로 다른 서비스의 서로 다른 모델이며, 실제 이름은 ALEPH 과정 기록에만 남겼습니다.</p>
+<table><thead><tr><th>항목</th><th>모델 X (A)</th><th>모델 Y (B)</th></tr></thead><tbody>
+<tr><td>맡은 범위</td><td>정렬 계산 함수 <code>alignElement</code>, 저장 검증 보완, 인수인계 문서</td><td>편집 패널 정렬 버튼 6개 연결 (선언한 기능 1개)</td></tr>
+<tr><td>실제 작업 시간</td><td class="n" data-metric="minutes-a">5분</td><td class="n" data-metric="minutes-b">12분</td></tr>
+<tr><td>실제 요청·호출 수</td><td class="n" data-metric="requests-a">2회</td><td class="n" data-metric="requests-b">2회</td></tr>
+<tr><td>오류 수 (고정 검사 10개 중 1개 이상 FAIL이 나온 실행 회차 수)</td><td class="n" data-metric="errors-a">1회</td><td class="n" data-metric="errors-b">0회</td></tr>
+<tr><td>검사 통과 수 (종료 시점)</td><td class="n pass" data-metric="pass-a">10 / 10</td><td class="n pass" data-metric="pass-b">10 / 10</td></tr>
+<tr><td>기존 포함 전체 검사</td><td class="n">61 / 61</td><td class="n">61 / 61</td></tr>
+<tr><td>시간 상한(60분) 준수</td><td>예</td><td>예</td></tr>
+<tr><td>요청 상한(8회) 준수</td><td>예</td><td>예</td></tr>
+<tr><td>시작 소스 버전</td><td><a href="https://github.com/SeA9612/jjal-card-studio/commit/adedb1e7dd6475a7cef654bcaf182b75fc8b049a"><code>adedb1e</code></a></td><td><a href="https://github.com/SeA9612/jjal-card-studio/commit/83efa611010aa8197dae02ca152c3aa2afa668ba"><code>83efa61</code></a> (+ 인수인계 문서 <a href="https://github.com/SeA9612/jjal-card-studio/commit/debe506c137fffc381e68c048f4eccdfbaaa7d0b"><code>debe506</code></a>)</td></tr>
+<tr><td>종료 소스 버전</td><td><a href="https://github.com/SeA9612/jjal-card-studio/commit/83efa611010aa8197dae02ca152c3aa2afa668ba"><code>83efa61</code></a></td><td><a href="https://github.com/SeA9612/jjal-card-studio/commit/10cbc19f04140ff7125de1969be8388f4e46c14f"><code>10cbc19</code></a></td></tr>
+<tr><td>고정 검사 삭제·조건 완화·기대값 변경</td><td>0건</td><td>0건</td></tr>
+</tbody></table>
+<p class="note">모델 X 오류 1회: 첫 구현이 줄바꿈 치환 실수로 검사 실패, 수정 후 10/10. 모델 Y 시간 12분은 B 시작 기록부터 B 종료 commit까지의 벽시계 시간이며, 이 중 약 10분은 실행 도구가 입력을 기다리며 멈춰 있던 시간입니다. 모델 Y 요청 1회차는 실행 환경의 샌드박스 초기화 오류로 파일을 읽지 못하고 끝났고, 같은 요청을 한 번 더 보낸 2회차에서 작업을 마쳤습니다(검사 실행 전이라 오류 회차에는 넣지 않음). 재작업량(추가·삭제 줄 수)은 위 시작·종료 소스 버전 쌍으로 제출 후 채점기가 계산하므로 적지 않습니다.</p>
+</section>
+
+<section id="flow">
+<h2>3. 작업 기록 순서</h2>
+<ol class="flow">
+<li><b>A 시작</b> — 2026-12-08 14:05 KST · 상한·최초 요청·고정 검사·시작 소스 <a href="https://github.com/SeA9612/jjal-card-studio/commit/adedb1e7dd6475a7cef654bcaf182b75fc8b049a"><code>adedb1e</code></a> 등록</li>
+<li><b>A 종료·인수인계</b> — 2026-12-08 14:36 KST · A 종료 소스 <a href="https://github.com/SeA9612/jjal-card-studio/commit/83efa611010aa8197dae02ca152c3aa2afa668ba"><code>83efa61</code></a>, 검사 10/10, 인수인계 문서 등록</li>
+<li><b>B 시작</b> — 2026-12-08 14:36 KST · A와 다른 서비스·모델, 저장소와 인수인계 문서만 제공</li>
+<li><b>B 종료</b> — 2026-12-08 14:49 KST · B 종료 소스 <a href="https://github.com/SeA9612/jjal-card-studio/commit/10cbc19f04140ff7125de1969be8388f4e46c14f"><code>10cbc19</code></a>, 검사 10/10</li>
+</ol>
+<p class="note">시각은 ALEPH 과정 기록에 서버가 남긴 시각입니다.</p>
+</section>
+
+<section id="handoff">
+<h2>4. 인수인계 문서 (7개 항목)</h2>
+<p>목표 · 현재 상태 · 실행 명령 · 통과 검사 · 남은 문제 · 다음 작업 · 변경 금지 범위. 저장소의 <code>docs/HANDOFF.md</code>(<a href="https://github.com/SeA9612/jjal-card-studio/commit/debe506c137fffc381e68c048f4eccdfbaaa7d0b"><code>debe506</code></a>)와 ALEPH 「A 모델 종료·인계」에 등록한 인계문, 모델 Y가 받은 문서가 <b>같은 내용</b>입니다.</p>
+<table><tbody>
+<tr><th>새 작업 디렉터리 재현</th><td>새로 clone한 폴더에서 <code>git checkout t05-a</code> → 문서의 두 명령 그대로 실행(Node v24.20.0): <span class="pass">10/10</span>, 전체 <span class="pass">61/61</span>. 문서는 Node 18 이상이라고 적었고 실제 확인은 Node 24·26에서 했습니다.</td></tr>
+<tr><th>버전 ID 대조</th><td>문서의 기준 버전 <code>83efa61…</code> = 실제 저장소의 A 종료 commit <a href="https://github.com/SeA9612/jjal-card-studio/commit/83efa611010aa8197dae02ca152c3aa2afa668ba"><code>83efa61</code></a> (문서 자신은 그 바로 다음 commit <a href="https://github.com/SeA9612/jjal-card-studio/commit/debe506c137fffc381e68c048f4eccdfbaaa7d0b"><code>debe506</code></a>)</td></tr>
+<tr><th>등록본과 받은 본 일치</th><td>ALEPH 등록 인계문과 모델 Y가 받은 <code>docs/HANDOFF.md</code>를 줄 단위로 비교해 차이 0건</td></tr>
+<tr><th>인수인계 누락</th><td><b>없음</b> — 모델 Y가 이전 대화 없이 문서의 다음 작업 1번(정렬 버튼 6개 연결)을 완료</td></tr>
+</tbody></table>
+<details><summary>인수인계 문서 전문 보기</summary><pre># 인수인계: 짤·카드 스튜디오 정렬 기능 (T05, AI A -&gt; 다음 작업자)
+
+## 1. 목표
+선택한 요소를 캔버스 기준으로 정렬하는 기능(왼쪽·가로 가운데·오른쪽·위·세로 가운데·아래)을 추가한다. `elements.js`의 `alignElement(element, mode, { ratio, measure })`(mode: left, hcenter, right, top, vmiddle, bottom)와 편집 패널의 정렬 버튼 6개가 필요하다. 기울어진 요소는 화면에 보이는 영역 기준으로 맞춘다. 앞 단계(계산 함수)는 끝났고, 이 문서를 받는 사람은 뒤 단계(패널 버튼 연결)를 맡는다.
+
+## 2. 현재 상태
+- 기준 버전 ID: 코드 commit `83efa611010aa8197dae02ca152c3aa2afa668ba` (브랜치 `t05-a`). 이 문서는 그 바로 다음 commit이다.
+- 완료: `elements.js`에 `alignElement`, `ALIGN_MODES` 추가. 회전 반영 후 카드 픽셀 기준 보이는 영역으로 계산. 높이 자동 문구는 `core.js`의 `planElementText`로 실제 높이를 계산하고, 수동 높이 문구는 저장된 height를 쓴다. 원본은 변경하지 않고, 잘못된 모드·화면비는 오류로 거절한다.
+- `validateElements` 변경: `rotation`이 0이 아닌 요소만 x·y 범위를 -1~1로 허용하고 캔버스 초과 검사를 건너뛴다. 회전 없는 요소의 검증은 그대로다. (기울인 요소를 끝에 붙이면 x·y가 음수 또는 x+width&gt;1이 될 수 있어서)
+- `elements.js`가 `core.js`를 import하고 `core.js`도 `elements.js`를 import하는 순환 구조가 생겼다.
+- 미완료: `app.js`, `index.html`의 정렬 버튼 6개 연결은 하지 않았다.
+
+## 3. 실행 명령
+Node.js 18 이상 필요(Node 26.5.0에서 확인, 새 clone으로 실행해 결과 확인). 의존성 설치 없음.
+```
+git clone &lt;저장소 주소&gt; jjal-card-studio
+cd jjal-card-studio
+git checkout t05-a
+node --version
+node --test tests/t05-align.test.js     # 기대: tests 10, pass 10, fail 0
+node --test tests/*.test.js             # 기대: tests 61, pass 61, fail 0
+```
+화면 확인용 로컬 서버: `python -m http.server 4173 --bind 127.0.0.1` (package.json의 start 스크립트). 이 서버 확인은 아직 하지 않았다.
+
+## 4. 통과 검사
+현재 결과: t05-align 10/10 통과, 전체 61/61 통과.
+- K01 통과: 45° 정사각형을 4방향 정렬하면 보이는 모서리 끝이 카드 끝에 닿고 잘림 없음.
+- K02 통과: 9:16 카드에서 30° 직사각형이 4방향 끝과 가로·세로 중앙에 정확히 맞음.
+- K03 통과: 90° 긴 막대 왼쪽 정렬 후 잘림 없음, 저장 검증과 JSON 백업·복원 통과.
+- K04 통과: 줄바꿈된 자동 높이 문구 아래 정렬 시 실제 글자 영역이 아래 끝에 닿고 글자 크기 유지, 넘침 없음.
+- K05 통과: 수동 높이 문구는 6방향 모두 높이·글자 크기·기준 폭 유지.
+- K06 통과: 30° 요소 왼쪽→오른쪽→왼쪽 및 같은 정렬 2회 모두 결과 동일.
+- K07 통과: 비율 잠금 3:1 이미지 25°, 4:5 아래 정렬 시 크기·잠금·이미지 데이터 유지, 아래 끝만 닿음.
+- K08 통과: 원본 불변, 속성 유지, 잘못된 모드("diagonal", 빈 값, undefined, null, "LEFT")는 오류.
+- K09 통과: 가로 정렬은 y, 세로 정렬은 x를 바꾸지 않음.
+- K10 통과: 카드보다 큰 45° 정사각형과 0° 배경은 오류·NaN 없이 저장 검증 통과, 0° 배경은 움직이지 않음.
+
+## 5. 남은 문제
+- 정렬 버튼 6개가 아직 UI에 없다.
+- `fitElement`가 x·y를 0~1(문구는 0~.98)로 다시 잘라, 기울인 요소의 정렬 결과를 `fitElement`에 통과시키면 위치가 되돌려진다.
+- 순환 import(`elements.js` &lt;-&gt; `core.js`)를 Node 테스트에서만 확인했고 브라우저에서는 확인하지 못했다.
+- 음수 x·y 같은 회전 요소 저장·복원(새로고침, JSON 백업 가져오기)을 브라우저에서 확인하지 못했다.
+- `QA.md`, `README.md`에 정렬 기능이 반영되어 있지 않다.
+- git이 "LF will be replaced by CRLF" 경고를 낸다. 내용 영향은 없다.
+
+## 6. 다음 작업
+1. `index.html` 편집 패널에 정렬 버튼 6개(left, hcenter, right, top, vmiddle, bottom)를 추가하고 `app.js`에서 `alignElement`와 연결한다.
+2. 버튼 동작 전에 `checkpoint()`를 호출해 되돌리기가 가능하게 한다.
+3. 호출 시 현재 화면비(`ratio`)와 글자 폭 측정 함수(`measure`)를 함께 넘긴다.
+4. 결과를 `fitElement`에 거치지 않고 요소에 적용한다(필요하면 해당 요소 id의 값만 교체). 적용 후 화면 갱신, 선택 박스 위치 갱신, 저장을 기존 이동 동작과 같게 처리한다.
+5. 브라우저에서 확인한다: 순환 import로 앱이 정상 로드되는지, 기울인 요소 정렬 후 새로고침·JSON 백업 가져오기에서 복원되는지, 기울인 문구·이미지·도형, 3가지 화면비.
+6. `QA.md`, `README.md`를 갱신한다.
+7. 마지막에 3번의 두 명령을 다시 실행해 10/10, 전체 통과(기존 61개 + 새로 추가한 테스트가 있다면 그 수)를 확인한다.
+
+## 7. 변경 금지 범위
+- `tests/t05-align.test.js`, `docs/T05-plan.md`는 수정하지 않는다.
+- 기존 테스트 파일(`tests/*.test.js`)도 수정하지 않는다.
+- 검사 삭제, 조건 완화, 기대값 변경 금지. 실패하면 구현을 고친다.
+- 새 의존성 추가 금지(로컬 정적 웹앱 유지). 네트워크 push 금지, commit까지만 로컬로.
+</pre></details>
+</section>
+
+<section id="feature">
+<h2>5. 완성한 기능 확인</h2>
+<p>편집 화면에서 요소를 선택하면 오른쪽 패널에 <b>캔버스 정렬</b> 버튼 6개가 나타납니다. 30° 기울인 문구로 6개 버튼을 모두 눌러 보이는 영역이 카드 끝·가운데에 맞는 것과 「되돌리기」로 직전 위치가 복원되는 것을 브라우저에서 확인했습니다.</p>
+<p><a href="../">짤·카드 스튜디오 열기</a> → 카드 위 문구 클릭 → 오른쪽 「캔버스 정렬」 버튼 누르기</p>
+</section>
+
+<section id="criterion">
+<h2>6. 다음 작업의 도구 선택 기준</h2>
+<p><b>고정 검사 통과 수가 같다면 오류 회차가 적은 쪽을 먼저 쓰되, 새로 설계해야 하는 계산 로직은 검사를 먼저 고정한 뒤 맡기고, 인수인계 문서가 범위를 정해 둔 화면 연결 같은 마무리 작업은 더 빨리 끝내는 쪽에 맡긴다.</b></p>
+</section>
+
+<p class="note">이 페이지에는 실제 개인정보와 비밀값이 없습니다. 소스: <a href="https://github.com/SeA9612/jjal-card-studio">github.com/SeA9612/jjal-card-studio</a></p>
+</main></body></html>
