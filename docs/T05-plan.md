@@ -27,6 +27,5 @@
 - 요청 상한: 8회
 
 ## 두 AI에 똑같이 줄 최초 요청
-짤·카드 스튜디오에 선택 요소 캔버스 정렬 기능(좌·가로중앙·우·상·세로중앙·하)을 추가하라. elements.js에 alignElement(element, mode)를 export하고 편집 패널에 정렬 버튼 6개를 연결하라. tests/t05-align.test.js 10개는 수정 금지이며 모두 통과시켜라. 기존 테스트도 깨지면 안 된다.
-
+짤·카드 스튜디오에 선택 요소 캔버스 정렬 기능(좌·가로중앙·우·상·세로중앙·하)을 추가하라. elements.js에 alignElement(element, mode, { ratio, measure })를 export하고(mode: left, hcenter, right, top, vmiddle, bottom), 편집 패널에 정렬 버튼 6개를 연결하라. 기울어진 요소는 화면에 보이는 영역 기준으로 맞춰야 한다. docs/T05-plan.md와 tests/t05-align.test.js의 10개 검사는 수정 금지이며 모두 통과시켜라. 기존 테스트도 깨지면 안 된다.
 
