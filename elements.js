@@ -1,4 +1,5 @@
 import { unrotatePoint } from './rotation.js?v=20261104-image-ratio1';
+import { RATIOS, planElementText } from './core.js?v=20261104-image-ratio1';
 const finite = (n,min,max) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
 const color = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 export const SHAPES = ['rect','ellipse','triangle','star','heart','bubble','roundrect','diamond','arrow','hexagon'];
@@ -11,9 +12,9 @@ export function validateElements(items, validateImage) {
     ids.add(item.id);
     if (!['text','image','shape'].includes(item.type)) throw new Error('지원하지 않는 요소입니다.');
     const minSize=item.type==='image'?.000001:.02;
-    const maxPosition=item.type==='image'?1-minSize:.98;
-    if (!finite(item.x,0,maxPosition) || !finite(item.y,0,maxPosition) || !finite(item.width,minSize,1) || !finite(item.height,minSize,1) || !finite(item.opacity,0,1)) throw new Error('요소의 위치·크기·투명도가 올바르지 않습니다.');
-    if (item.x + item.width > 1.001 || item.y + item.height > 1.001) throw new Error('요소가 캔버스 영역을 넘습니다.');
+    const tilted=typeof item.rotation==='number'&&item.rotation!==0;const maxPosition=tilted?1:item.type==='image'?1-minSize:.98,minPosition=tilted?-1:0;
+    if (!finite(item.x,minPosition,maxPosition) || !finite(item.y,minPosition,maxPosition) || !finite(item.width,minSize,1) || !finite(item.height,minSize,1) || !finite(item.opacity,0,1)) throw new Error('요소의 위치·크기·투명도가 올바르지 않습니다.');
+    if (!tilted && (item.x + item.width > 1.001 || item.y + item.height > 1.001)) throw new Error('요소가 캔버스 영역을 넘습니다.');
     const base = { id:item.id, type:item.type, x:item.x, y:item.y, width:item.width, height:item.height, opacity:item.opacity };
     if(item.rotation!==undefined){if(!finite(item.rotation,-180,180))throw new Error('회전 각도가 올바르지 않습니다.');base.rotation=item.rotation;}
     if (item.type === 'text') {
@@ -72,4 +73,47 @@ export function hitElement(items,x,y,W=1,H=1) {
 export function reorderElement(items,id,offset) {
   const result=[...items],index=result.findIndex(e=>e.id===id);if(index<0)return result;
   const next=Math.max(0,Math.min(result.length-1,index+offset));const [item]=result.splice(index,1);result.splice(next,0,item);return result;
+}
+
+// 선택 요소를 카드의 화면에 보이는 영역(회전 반영) 기준으로 정렬한다. 원본은 바꾸지 않는다.
+export const ALIGN_MODES = ['left','hcenter','right','top','vmiddle','bottom'];
+export function alignElement(element, mode, { ratio, measure } = {}) {
+  if (!ALIGN_MODES.includes(mode)) throw new Error('지원하지 않는 정렬 방식입니다.');
+  if (!Object.hasOwn(RATIOS, ratio)) throw new Error('지원하지 않는 화면비입니다.');
+  const [W, H] = RATIOS[ratio], angle = (element.rotation ?? 0) * Math.PI / 180, c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+  const isText = element.type === 'text';
+  const textHeight = el => {
+    if (!isText || !el.autoHeight) return el.height;
+    if (typeof measure !== 'function') throw new Error('문구 정렬에는 글자 크기 측정 함수가 필요합니다.');
+    return Math.min(1 - el.y, planElementText(el, ratio, measure).height / H);
+  };
+  const place = y => {
+    const el = { ...element, y }, h = textHeight(el);
+    const hw = element.width * W / 2, hh = h * H / 2, ex = hw * c + hh * s, ey = hw * s + hh * c;
+    return { hw, hh, ex, ey, h };
+  };
+  let next = { ...element };
+  if (['left', 'hcenter', 'right'].includes(mode)) {
+    const { hw, ex } = place(element.y);
+    const cx = mode === 'left' ? ex : mode === 'right' ? W - ex : W / 2;
+    next.x = (cx - hw) / W;
+  } else {
+    let y = element.y;
+    for (let i = 0; i < 3; i++) {
+      const { hh, ey } = place(y), cy = mode === 'top' ? ey : mode === 'bottom' ? H - ey : H / 2;
+      const ny = (cy - hh) / H;
+      if (Math.abs(ny - y) < 1e-12) { y = ny; break; }
+      y = ny;
+      if (!isText || !element.autoHeight) break;
+    }
+    next.y = y;
+  }
+  if (!element.rotation) {
+    // 회전이 없으면 기존 저장 규칙(0~1 안쪽)을 지킨다. 부동소수점 오차만 정리한다.
+    const h = textHeight(next);
+    next.x = Math.max(0, Math.min(isText ? .98 : 1 - element.width, next.x));
+    next.y = Math.max(0, Math.min(isText ? .98 : 1 - element.height, next.y));
+    if (!isText || !element.autoHeight) next.y = Math.min(next.y, Math.max(0, 1 - h));
+  }
+  return next;
 }
