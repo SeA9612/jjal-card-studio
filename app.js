@@ -4,7 +4,7 @@ import { normalizeRotation, draggedRotation, rotateContext, resizeInRotation } f
 import { encodeImage } from './export.js?v=20261104-image-ratio1';
 import { paintShape } from './shapes.js?v=20261104-image-ratio1';
 import { DEFAULT, RATIOS, PALETTES, STARTERS, planElementText, validateDocument, validateBackupContents, createBackup, validateImage, identifyImage } from './core.js?v=20261104-image-ratio1';
-import { elementsOf, upgradeDocument, fitElement, hitElement, reorderElement } from './elements.js?v=20261104-image-ratio1';
+import { elementsOf, upgradeDocument, fitElement, hitElement, reorderElement, alignElement } from './elements.js?v=20261104-image-ratio1';
 import { readAll, readSetting, writeSetting, transaction, restoreBackupItems } from './storage.js?v=20261104-image-ratio1';
 
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
@@ -87,7 +87,7 @@ function displayLayers(){
 function select(id){selectedId=id;sync();}
 function sync(){
   const item=active();if(!item)selectedId=null;const text=item?.type==='text';
-  $('#selection-hint').hidden=!!item;$('#text-tools').hidden=!text;$('#fill-tools').hidden=!item||item.type==='image';$('#object-tools').hidden=!item;$('#object-actions').hidden=!item;$('#object-credit').hidden=item?.type!=='image';
+  $('#selection-hint').hidden=!!item;$('#text-tools').hidden=!text;$('#canvas-align-tools').hidden=!item;$('#fill-tools').hidden=!item||item.type==='image';$('#object-tools').hidden=!item;$('#object-actions').hidden=!item;$('#object-credit').hidden=item?.type!=='image';
   $('#shape-tools').hidden=item?.type!=='shape';$('#fill-label').textContent=item?.type==='shape'?'도형 내부색':'글자 색상';
   if(item?.type==='shape'){const fill=Math.round((item.fillOpacity??1)*100),stroke=Math.round((item.strokeOpacity??1)*100);$('#fill-opacity').value=fill;$('#fill-opacity-output').textContent=fill+'%';$('#no-fill').checked=fill===0;$('#stroke-enabled').checked=(item.strokeWidth??0)>0;$('#stroke-color').value=item.strokeColor??'#28251f';$('#stroke-width').value=item.strokeWidth??0;$('#stroke-width-output').textContent=(item.strokeWidth??0)+' px';$('#stroke-opacity').value=stroke;$('#stroke-opacity-output').textContent=stroke+'%';}
   $('#selected-label').textContent=item?labelOf(item):'선택한 요소 없음';$('.tag').textContent=item?item.type.toUpperCase():'SELECT';
@@ -284,6 +284,13 @@ document.addEventListener('click',async e=>{
     case 'align-left':updateSelected({align:'left'});break;
     case 'align-center':updateSelected({align:'center'});break;
     case 'align-right':updateSelected({align:'right'});break;
+    case 'canvas-align-left':case 'canvas-align-hcenter':case 'canvas-align-right':case 'canvas-align-top':case 'canvas-align-vmiddle':case 'canvas-align-bottom':{
+      const item=active();if(!item)break;
+      const ctx=canvas.getContext('2d'),family=item.font==='serif'?`"Batang","AppleMyungjo","Georgia",serif`:`"Malgun Gothic","Apple SD Gothic Neo","Segoe UI",sans-serif`;
+      const measure=(text,size)=>{ctx.font=`750 ${size}px ${family}`;return ctx.measureText(text).width;};
+      const mode=b.dataset.action.slice('canvas-align-'.length),next=alignElement(item,mode,{ratio:doc.ratio,measure});
+      change({elements:doc.elements.map(el=>el.id===item.id?next:el)});break;
+    }
     case 'up':if(active())updateSelected({y:active().y-.03});break;
     case 'down':if(active())updateSelected({y:active().y+.03});break;
     case 'reset':confirmAction('처음 디자인으로 돌아가기','현재 편집 내용을 기본 디자인으로 바꿀까요? 저장한 템플릿은 유지되며, 되돌리기로 복구할 수 있습니다.',()=>{++uploadRevision;change({...DEFAULT,elements:elementsOf(DEFAULT),decorations:true,backgroundColor:PALETTES[0][0]},{clearSelection:true});});break;
